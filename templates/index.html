@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEIC to PNG Converter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 30px;
+            margin: 30px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #4CAF50;
+            background: #f0fff0;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-text p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .browse-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .browse-btn:hover {
+            background: #764ba2;
+        }
+
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f2ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .result {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f0fff0;
+            border-radius: 10px;
+            border: 2px solid #4CAF50;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+        }
+
+        .error {
+            margin: 20px 0;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 10px;
+            border: 2px solid #f44336;
+            color: #d32f2f;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .requirements {
+            background: #fff8e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .requirements h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .requirements ul {
+            padding-left: 20px;
+            color: #666;
+        }
+
+        .requirements li {
+            margin-bottom: 8px;
+        }
+
+        .conversion-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HEIC to PNG Converter</h1>
+        <p class="subtitle">Convert Apple HEIC images to PNG format with maximum information retention</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📱</div>
+            <div class="upload-text">
+                <h3>Drag & Drop HEIC File</h3>
+                <p>or click to browse</p>
+                <button class="browse-btn" onclick="document.getElementById('fileInput').click()">
+                    Browse Files
+                </button>
+                <p class="conversion-info">
+                    Supports .heic and .heif files up to 16MB<br>
+                    Conversion preserves image quality and metadata
+                </p>
+            </div>
+        </div>
+
+        <input type="file" id="fileInput" class="file-input" accept=".heic,.heif" onchange="handleFileSelect(event)">
+
+        <div class="file-info" id="fileInfo">
+            <strong>Selected File:</strong> <span id="fileName"></span><br>
+            <strong>Size:</strong> <span id="fileSize"></span>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText">Processing...</div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>✅ Conversion Complete!</h3>
+            <p>Your HEIC image has been converted to PNG format.</p>
+            <a id="downloadLink" class="download-btn" download>
+                Download PNG File
+            </a>
+            <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">
+                <button onclick="resetForm()" style="background: none; border: none; color: #667eea; cursor: pointer; text-decoration: underline;">
+                    Convert another file
+                </button>
+            </p>
+        </div>
+
+        <div class="error" id="error">
+            <h3>❌ Conversion Failed</h3>
+            <p id="errorMessage"></p>
+            <button onclick="resetForm()" class="browse-btn" style="background: #f44336; margin-top: 10px;">
+                Try Again
+            </button>
+        </div>
+
+        <div class="requirements">
+            <h3>⚠️ Important Requirements</h3>
+            <ul>
+                <li><strong>macOS/Linux:</strong> Requires libheif and pyheif for optimal conversion</li>
+                <li><strong>Windows:</strong> May require additional HEIC codecs</li>
+                <li>For best results, ensure you have Python packages: <code>pyheif pillow</code></li>
+                <li>Alternative converters: ImageMagick or heif-convert</li>
+            </ul>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: #999;">
+                Server-side conversion ensures maximum quality and metadata preservation
+            </p>
+        </div>
+
+        <footer>
+            <p>HEIC to PNG Converter | Supports iOS/macOS HEIC images</p>
+            <p>Converts with minimal quality loss | Max file size: 16MB</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const result = document.getElementById('result');
+        const downloadLink = document.getElementById('downloadLink');
+        const error = document.getElementById('error');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            uploadArea.classList.add('dragover');
+        }
+
+        function unhighlight() {
+            uploadArea.classList.remove('dragover');
+        }
+
+        // Handle file drop
+        uploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        // Handle file selection
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            // Validate file type
+            const validTypes = ['image/heic', 'image/heif', '.heic', '.heif'];
+            const fileType = file.type.toLowerCase();
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!validTypes.includes(fileType) && !validTypes.includes(fileExt)) {
+                showError('Please select a HEIC or HEIF file (.heic, .heif)');
+                return;
+            }
+
+            // Validate file size (16MB max)
+            if (file.size > 16 * 1024 * 1024) {
+                showError('File too large. Maximum size is 16MB.');
+                return;
+            }
+
+            // Show file info
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+
+            // Upload and convert
+            uploadAndConvert(file);
+        }
+
+        function uploadAndConvert(file) {
+            // Show progress
+            progressContainer.classList.add('show');
+            progressFill.style.width = '30%';
+            progressText.textContent = 'Uploading file...';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                progressFill.style.width = '60%';
+                progressText.textContent = 'Converting HEIC to PNG...';
+
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.error || `Server error: ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    progressFill.style.width = '100%';
+                    progressText.textContent = 'Conversion complete!';
+
+                    // Show result after a short delay
+                    setTimeout(() => {
+                        progressContainer.classList.remove('show');
+                        result.classList.add('show');
+
+                        // Set up download link
+                        downloadLink.href = data.download_url;
+                        downloadLink.download = data.filename;
+                        downloadLink.textContent = `Download ${data.filename}`;
+                    }, 500);
+                } else {
+                    throw new Error(data.error || 'Conversion failed');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError(error.message);
+                progressContainer.classList.remove('show');
+            });
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            error.classList.add('show');
+        }
+
+        function resetForm() {
+            // Hide all UI elements
+            fileInfo.classList.remove('show');
+            progressContainer.classList.remove('show');
+            result.classList.remove('show');
+            error.classList.remove('show');
+
+            // Reset progress bar
+            progressFill.style.width = '0%';
+
+            // Reset file input
+            fileInput.value = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Initialize
+        resetForm();
+    </script>
+</body>
+</html>
