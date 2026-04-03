@@ -117,12 +117,58 @@ https://你的项目名.vercel.app
 3. **PythonAnywhere** - 专门的 Python 托管
 4. **Google Cloud Run** / **AWS App Runner** - 容器化部署
 
+## Railway 部署指南
+
+### 1. 前置要求
+1. Railway 账号（可用 GitHub 登录）
+2. GitHub 仓库已准备就绪
+
+### 2. 项目配置
+已为你配置好以下文件：
+- `railway.json` - Railway 配置文件（自动安装系统依赖）
+- `Procfile` - 进程定义文件
+- `runtime.txt` - Python 版本指定
+- `requirements.txt` - 已添加 gunicorn
+
+### 3. 部署步骤
+1. 访问 [railway.app](https://railway.app)
+2. 使用 GitHub 登录
+3. 点击 "New Project" → "Deploy from GitHub repo"
+4. 选择你的仓库（AllenGu93/HEIC2Other）
+5. Railway 会自动检测配置并开始部署
+6. 等待构建完成（约 2-5 分钟）
+
+### 4. 系统依赖
+Railway 会自动安装以下系统包：
+- `libheif-dev` - HEIC 解码库
+- `libheif-examples` - heif-convert 工具
+- `imagemagick` - ImageMagick 转换工具
+
+### 5. 访问地址
+部署完成后，Railway 会提供一个随机域名：
+```
+https://你的项目名.up.railway.app
+```
+
+### 6. 自定义域名（可选）
+在 Railway 项目设置中可绑定自定义域名。
+
+### 7. 环境变量
+在 Railway 项目设置中可添加环境变量：
+- `FLASK_ENV`: `production`
+- `PORT`: 自动设置（无需手动配置）
+
+### 8. 监控和日志
+Railway 提供实时日志和监控面板。
+
 ## 相关链接
 
 - [Vercel Python Runtime](https://vercel.com/docs/concepts/functions/serverless-functions/runtimes/python)
 - [serverless-wsgi 文档](https://github.com/logandk/serverless-wsgi)
 - [Flask 部署指南](https://flask.palletsprojects.com/en/2.3.x/deploying/)
+- [Railway Documentation](https://docs.railway.app/)
 
 ## 更新记录
 
 - 2026-04-03: 初始版本，适配 Vercel 部署
+- 2026-04-03: 添加 Railway 部署配置和指南
